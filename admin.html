@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1E2A78">
+<title>Pengelola Magang · PT Bliss Group</title>
+<link rel="stylesheet" href="style.css">
+<style>
+/* ===== kerangka ===== */
+.shell{min-height:100vh}
+@media(min-width:960px){.shell{display:grid;grid-template-columns:248px 1fr}}
+.side{background:var(--ink);color:#fff;position:sticky;top:0;z-index:30}
+@media(min-width:960px){.side{height:100vh;display:flex;flex-direction:column;padding:22px 14px}}
+.brand{display:flex;align-items:center;gap:12px;padding:14px 16px;position:relative}
+@media(min-width:960px){.brand{padding:4px 10px 26px}}
+.brand .mk{width:40px;height:40px;border-radius:12px;background:#fff;color:var(--ink);font-weight:800;display:flex;align-items:center;justify-content:center;position:relative;flex:none}
+.brand .mk::before{content:"";position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:14px;height:8px;background:var(--lanyard);border-radius:3px 3px 0 0}
+.brand b{display:block;font-size:15.5px;font-weight:800;line-height:1.2}
+.brand span{font-size:12.5px;opacity:.7}
+.nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:0 12px 12px}
+.nav::-webkit-scrollbar{display:none}
+@media(min-width:960px){.nav{overflow:visible}}
+@media(min-width:960px){.nav{flex-direction:column;padding:0}}
+.nav button{border:0;background:transparent;color:rgba(255,255,255,.72);padding:10px 14px;border-radius:12px;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer;text-align:left;display:flex;align-items:center;gap:12px;white-space:nowrap}
+.nav button:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav button.on{background:#fff;color:var(--ink)}
+.nav svg{width:20px;height:20px;flex:none}
+.nav .bdg{margin-left:auto;background:var(--lanyard);color:var(--text);border-radius:99px;font-size:11.5px;padding:1px 8px;font-weight:800}
+.side-foot{display:none}
+@media(min-width:960px){.side-foot{display:flex;margin-top:auto;align-items:center;gap:10px;padding:14px 10px 0;border-top:1px solid rgba(255,255,255,.12)}
+  .side-foot .av{width:36px;height:36px;border-radius:11px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:none}
+  .side-foot div{flex:1;min-width:0;font-size:13px;line-height:1.3}.side-foot div span{opacity:.65;font-size:12px}
+  .side-foot button{border:0;background:rgba(255,255,255,.1);color:#fff;border-radius:9px;padding:7px 10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+  .side-foot button:hover{background:rgba(255,255,255,.2)}}
+main{padding:22px 18px 60px;max-width:1160px;width:100%}
+@media(min-width:960px){main{padding:34px 40px 60px}}
+.ph{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.ph h1{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.ph p{color:var(--mute);font-size:14px;margin-top:3px}
+.ph .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ph input[type=date]{width:auto;padding:9px 12px}
+
+/* ===== hari ini ===== */
+.roll{display:grid;gap:18px;align-items:center}
+@media(min-width:760px){.roll{grid-template-columns:auto 1fr}}
+.roll .big{font-size:48px;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.roll .big small{font-size:20px;color:var(--mute);font-weight:700;letter-spacing:0}
+.roll .big+p{color:var(--mute);font-size:14px;margin-top:6px}
+.segbar{display:flex;height:14px;border-radius:99px;overflow:hidden;background:var(--paper);gap:2px}
+.segbar i{display:block;height:100%}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.keys button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:8px 12px;font:inherit;font-size:13.5px;font-weight:700;color:var(--text);cursor:pointer;display:flex;align-items:center;gap:8px}
+.keys button i{width:10px;height:10px;border-radius:3px}
+.keys button b{font-variant-numeric:tabular-nums}
+.keys button.on{border-color:var(--ink);box-shadow:0 0 0 3px var(--ink-soft)}
+.roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:16px}
+.pc{background:#fff;border-radius:18px;padding:14px;display:flex;gap:14px;align-items:center;box-shadow:var(--lift)}
+.pc .ph2{display:flex;gap:6px}
+.pc .thumb{width:58px;height:58px}
+.pc .inf{flex:1;min-width:0}
+.pc .nm{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc .ln{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:var(--mute);margin-top:4px}
+.pc .ln b{color:var(--text);font-variant-numeric:tabular-nums}
+.pc.belum{box-shadow:none;border:1.5px dashed var(--line-2);background:transparent}
+.grid2{display:grid;gap:16px;margin-top:22px}
+@media(min-width:1000px){.grid2{grid-template-columns:1.4fr 1fr}}
+.grid2>.card{margin:0}
+.sec-t{font-size:16px;font-weight:800;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+
+/* ===== tugas ===== */
+.dblock{width:52px;flex:none;border-radius:13px;background:var(--ink-soft);color:var(--ink);text-align:center;padding:6px 0 7px;line-height:1.1}
+.dblock b{display:block;font-size:20px;font-weight:800}.dblock small{font-size:11px;font-weight:700}
+.dblock.closed{background:#ECEEF4;color:var(--mute)}.dblock.ann{background:#FFF4D6;color:#8A5B00}
+.dblock svg{width:22px;height:22px;margin:7px 0 5px}
+.post{background:#fff;border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:var(--lift);display:grid;gap:14px;grid-template-columns:auto 1fr}
+@media(min-width:760px){.post{grid-template-columns:auto 1fr 220px auto;align-items:center}}
+.post h3{font-size:16px;font-weight:800}
+.post .sub{font-size:13px;color:var(--mute);margin-top:2px}
+.post .prog{grid-column:1/-1}
+@media(min-width:760px){.post .prog{grid-column:auto}}
+.post .prog .t{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute);margin-bottom:6px;font-weight:600}
+.post .prog .t b{color:var(--text)}
+.bar{height:8px;background:var(--paper);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ink);border-radius:99px}
+.post .acts{display:flex;gap:6px;grid-column:1/-1;flex-wrap:wrap}
+@media(min-width:760px){.post .acts{grid-column:auto}}
+.mini{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.mini:last-child{border-bottom:0}
+.mini .t{flex:1;min-width:0}.mini .t b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mini .t span{font-size:12.5px;color:var(--mute)}
+
+/* jawaban */
+.subm{border-radius:16px;padding:14px;margin-bottom:10px;background:#fff;border:1.5px solid var(--line)}
+.subm.belum{border-style:dashed;background:transparent;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.subm .who{display:flex;gap:10px;align-items:center}
+.subm .who .av{width:34px;height:34px;border-radius:10px;background:var(--ink-soft);color:var(--ink);font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+.subm .ans{background:var(--paper);padding:10px 12px;border-radius:12px;margin-top:10px;font-size:14px;white-space:pre-wrap;word-wrap:break-word}
+.grade{display:grid;grid-template-columns:96px 1fr auto;gap:8px;margin-top:12px;align-items:start}
+@media(max-width:560px){.grade{grid-template-columns:86px 1fr}.grade .btn{grid-column:1/-1}}
+.grade textarea{min-height:46px;height:46px}
+.grade input{text-align:center;font-weight:800;font-size:16px}
+
+/* peserta */
+.who2{display:flex;gap:12px;align-items:center}
+.who2 .av{width:40px;height:40px;border-radius:12px;background:var(--ink);color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex:none}
+.switch{position:relative;width:42px;height:24px;flex:none;display:inline-block}
+.switch input{opacity:0;width:0;height:0;position:absolute}
+.switch span{position:absolute;inset:0;background:#CDD2E2;border-radius:99px;cursor:pointer;transition:.15s}
+.switch span:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.15s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.switch input:checked+span{background:var(--ok)}.switch input:checked+span:before{transform:translateX(18px)}
+.switch input:focus-visible+span{outline:3px solid var(--lanyard);outline-offset:2px}
+.pbar{height:8px;background:var(--paper);border-radius:99px;overflow:hidden;min-width:70px}.pbar i{display:block;height:100%;border-radius:99px}
+.det-row{display:grid;grid-template-columns:130px 1fr 1fr;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.det-row .c{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--mute)}
+.det-row .c b{color:var(--text);font-size:15px}
+@media(max-width:560px){.det-row{grid-template-columns:1fr 1fr}.det-row>div:first-child{grid-column:1/-1}}
+.filters{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.filters label{margin:0 0 6px}
+.pwd{display:flex;align-items:center;gap:10px;background:var(--ink-soft);border-radius:14px;padding:14px 16px;margin-top:12px}
+.pwd code{flex:1;font-size:22px;font-weight:800;letter-spacing:.08em;color:var(--ink);font-family:var(--font)}
+
+/* ===== izin ===== */
+.iz{background:#fff;border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:var(--lift)}
+.iz .top{display:flex;gap:12px;align-items:center}
+.iz .top .who2{flex:1;min-width:0}
+.iz .when{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:14px}
+.iz .why{background:var(--paper);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px;white-space:pre-wrap;word-wrap:break-word}
+.iz .acts{display:grid;grid-template-columns:1fr auto auto;gap:8px;margin-top:12px;align-items:center}
+@media(max-width:600px){.iz .acts{grid-template-columns:1fr 1fr}.iz .acts input{grid-column:1/-1}}
+/* ===== pengaturan ===== */
+.set-grid{display:grid;gap:16px}
+@media(min-width:1000px){.set-grid{grid-template-columns:1.2fr 1fr;align-items:start}}
+.set-grid .card{margin:0}
+.set-grid h2{font-size:17px;font-weight:800}
+.set-grid h2+p{color:var(--mute);font-size:13.5px;margin-top:4px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.days{display:flex;gap:6px;flex-wrap:wrap}
+.days label{margin:0;display:inline-flex;align-items:center;justify-content:center;min-width:48px;height:40px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;font-weight:700;font-size:13.5px;color:var(--mute);user-select:none}
+.days input{position:absolute;opacity:0;width:0;height:0}
+.days label:has(input:checked){background:var(--ink);border-color:var(--ink);color:#fff}
+.days label:has(input:focus-visible){outline:3px solid var(--lanyard);outline-offset:2px}
+.toggle-row{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;margin-top:16px;padding:14px;border-radius:14px;background:var(--paper)}
+.toggle-row b{display:block;font-size:14.5px}.toggle-row span{font-size:13px;color:var(--mute)}
+.locstat{display:flex;gap:10px;align-items:center;border-radius:12px;padding:10px 12px;font-size:13.5px;margin-top:12px}
+.lib{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.lib:last-child{border-bottom:0}
+.lib .t{flex:1;min-width:0}.lib .t b{display:block;font-size:14.5px}.lib .t span{font-size:12.5px;color:var(--mute)}
+.lib.past{opacity:.55}
+.dist{font-size:12px;color:var(--mute);display:inline-flex;align-items:center;gap:3px}
+.dist.far{color:var(--bad);font-weight:700}
+.warnbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--late-bg);border-radius:16px;padding:14px 16px;margin-bottom:14px;font-size:14px}
+.warnbar b{display:block;color:var(--late)}
+
+/* ===== login pengelola ===== */
+.login{min-height:100vh;display:grid}
+@media(min-width:900px){.login{grid-template-columns:1fr 1fr}}
+.login .art{background:var(--ink);color:#fff;padding:40px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.login .art h1{font-size:34px;font-weight:800;letter-spacing:-.025em;max-width:420px;line-height:1.15}
+.login .art p{opacity:.75;max-width:380px;margin-top:12px}
+.login .art .deco{display:none}
+@media(min-width:900px){.login .art .deco{display:flex;gap:14px;margin:30px 0}}
+.deco .tc{background:#fff;color:var(--text);border-radius:18px;padding:14px;width:170px;transform:rotate(-4deg);box-shadow:0 24px 40px -20px rgba(0,0,0,.5)}
+.deco .tc:nth-child(2){transform:rotate(3deg) translateY(18px)}
+.deco .tc span{font-size:12px;color:var(--mute);font-weight:700}
+.login .form{display:flex;align-items:center;justify-content:center;padding:32px 20px}
+.login .form>div{width:100%;max-width:380px}
+.login .form h2{font-size:24px;font-weight:800}
+.stamp{display:inline-block;text-align:center;border:3px solid currentColor;border-radius:12px;padding:6px 10px 5px;transform:rotate(-7deg);margin-top:8px}
+.stamp b{display:block;font-size:24px;font-weight:800;line-height:1}.stamp small{font-size:11px;font-weight:800}
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<section id="auth" class="login" hidden>
+  <div class="art">
+    <div class="brand" style="padding:0"><div class="mk">B</div><div><b>Pengelola Magang</b><span>PT Bliss Group</span></div></div>
+    <div>
+      <div class="deco" aria-hidden="true">
+        <div class="tc"><span>Masuk</span><br><span class="stamp" style="color:var(--ok)"><b>08.41</b><small>Tepat waktu</small></span></div>
+        <div class="tc"><span>Masuk</span><br><span class="stamp" style="color:var(--late)"><b>09.12</b><small>Terlambat</small></span></div>
+      </div>
+      <h1>Pantau kehadiran dan tugas anak magang dari satu tempat.</h1>
+      <p>Lihat siapa yang sudah absen hari ini, periksa foto, beri tugas, dan nilai jawabannya.</p>
+    </div>
+    <p style="font-size:13px;opacity:.6">Peserta magang? <a href="./" style="color:#fff">Buka halaman absen</a></p>
+  </div>
+  <div class="form"><div>
+    <h2>Masuk pengelola</h2>
+    <p class="meta" style="margin-top:4px">Khusus pembimbing magang kantor.</p>
+    <form id="formAuth">
+      <label for="fUser">Username</label><input id="fUser" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="admin">
+      <label for="fPass">Kata sandi</label><div class="pw"><input id="fPass" type="password" autocomplete="current-password"><button type="button" data-pw="fPass">Lihat</button></div>
+      <button class="btn full lg" id="btnAuth" style="margin-top:20px">Masuk</button>
+      <p class="err" id="err" role="alert"></p>
+    </form>
+  </div></div>
+</section>
+
+<!-- ================= APLIKASI ================= -->
+<div id="app" class="shell" hidden>
+  <aside class="side">
+    <div class="brand"><div class="mk">B</div><div><b>Pengelola Magang</b><span>PT Bliss Group</span></div></div>
+    <nav class="nav" id="nav">
+      <button data-v="hari"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Hari ini</button>
+      <button data-v="rekap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Rekap absen</button>
+      <button data-v="tugas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Tugas<span class="bdg" id="badge" hidden></span></button>
+      <button data-v="izin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15l2 2 4-4"/></svg>Izin & sakit<span class="bdg" id="badgeIzin" hidden></span></button>
+      <button data-v="peserta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Peserta</button>
+      <button data-v="pengaturan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>Pengaturan</button>
+      <button data-v="akun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 12 0v1"/></svg>Akun</button>
+    </nav>
+    <div class="side-foot"><span class="av" id="sfAv"></span><div><b id="sfNama"></b><br><span id="sfUser"></span></div><button id="btnLogout2">Keluar</button></div>
+  </aside>
+
+  <main>
+    <!-- HARI INI -->
+    <section id="vHari" hidden>
+      <div class="ph"><div><h1 id="hJudul">Kehadiran hari ini</h1><p id="hTglTeks"></p></div>
+        <div class="acts"><input type="date" id="hTgl" aria-label="Pilih tanggal"><button class="btn alt" id="hRefresh">Muat ulang</button></div></div>
+      <div class="warnbar" id="hWarnLok" hidden><div><b>Lokasi kantor belum diatur</b>Peserta masih bisa absen dari mana saja sampai lokasi kantor diisi.</div><a class="btn sm" href="#pengaturan">Atur lokasi kantor</a></div>
+      <div class="card">
+        <div class="roll">
+          <div><div class="big" id="hBig">0<small>/0</small></div><p id="hBigKet">peserta sudah hadir</p></div>
+          <div><div class="segbar" id="hBar"></div><div class="keys" id="hKeys"></div></div>
+        </div>
+      </div>
+      <div id="hLibur" class="callout info" hidden style="margin-top:14px"></div>
+      <div class="roster" id="hList"></div>
+      <div class="grid2">
+        <div class="card"><div class="sec-t">Tugas yang sedang berjalan<a href="#tugas" class="btn ghost sm">Kelola tugas</a></div><div id="hTugas"></div></div>
+        <div class="card"><div class="sec-t">Jam kerja</div>
+          <div class="mini"><div class="t"><b id="jkMasuk"></b><span>Batas absen masuk. Lewat dari ini tercatat terlambat.</span></div></div>
+          <div class="mini"><div class="t"><b id="jkPulang"></b><span>Jam pulang. Absen sebelum ini tercatat pulang awal.</span></div></div>
+          <div class="mini"><div class="t"><b id="jkLokasi"></b><span id="jkLokasiKet"></span></div></div>
+          <a class="btn alt sm" href="#pengaturan" style="margin-top:12px">Ubah pengaturan</a></div>
+      </div>
+    </section>
+
+    <!-- REKAP -->
+    <section id="vRekap" hidden>
+      <div class="ph"><div><h1>Rekap absen</h1><p id="rKet">Ringkasan kehadiran per peserta.</p></div>
+        <div class="acts"><button class="btn alt" id="csvRingkas">Unduh ringkasan</button><button class="btn alt" id="csvHarian">Unduh data harian</button></div></div>
+      <div class="card">
+        <div class="filters">
+          <div><label for="rPreset">Periode</label><select id="rPreset"><option value="bulan">Bulan ini</option><option value="bulanlalu">Bulan lalu</option><option value="minggu">Minggu ini</option><option value="custom">Pilih tanggal</option></select></div>
+          <div><label for="rDari">Dari</label><input type="date" id="rDari"></div>
+          <div><label for="rSampai">Sampai</label><input type="date" id="rSampai"></div>
+          <div><label for="rCari">Cari peserta</label><input id="rCari" placeholder="Nama atau sekolah"></div>
+        </div>
+      </div>
+      <div class="card" style="padding:8px 8px 4px"><div class="tbl-wrap"><table id="rTabel"></table></div></div>
+      <p class="hint" style="margin:10px 4px">Klik nama peserta untuk melihat jam dan foto absen setiap hari. Tidak hadir dihitung dari hari kerja (Senin sampai Jumat) sejak peserta mulai magang hingga hari ini. File unduhan bisa dibuka di Excel.</p>
+    </section>
+
+    <!-- TUGAS -->
+    <section id="vTugas" hidden>
+      <div class="ph"><div><h1>Tugas & pengumuman</h1><p id="tKet">Beri tugas, lalu periksa dan nilai jawaban peserta.</p></div>
+        <div class="acts"><button class="btn" id="btnBaru"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Buat tugas</button></div></div>
+      <div class="chips" id="tFilter"><button class="on" data-f="semua">Semua</button><button data-f="nilai">Perlu dinilai</button><button data-f="tugas">Tugas</button><button data-f="info">Pengumuman</button></div>
+      <div id="tList"><div class="skel"></div><div class="skel"></div></div>
+    </section>
+
+    <!-- IZIN -->
+    <section id="vIzin" hidden>
+      <div class="ph"><div><h1>Izin & sakit</h1><p id="izKet">Setujui atau tolak pengajuan dari peserta.</p></div></div>
+      <div class="chips" id="izFilter"><button class="on" data-f="menunggu">Menunggu</button><button data-f="semua">Semua</button></div>
+      <div id="izList"><div class="skel"></div></div>
+    </section>
+
+    <!-- PENGATURAN -->
+    <section id="vPengaturan" hidden>
+      <div class="ph"><div><h1>Pengaturan</h1><p>Lokasi kantor, jam kerja, dan hari libur.</p></div></div>
+      <div class="set-grid">
+        <form class="card" id="fSet" novalidate>
+          <h2>Lokasi kantor</h2><p>Peserta hanya bisa absen kalau HP-nya berada dalam radius ini.</p>
+          <label for="stNama">Nama kantor</label><input id="stNama" maxlength="100">
+          <div class="two"><div><label for="stLat">Lintang (latitude)</label><input id="stLat" inputmode="decimal" placeholder="-6.2088"></div>
+            <div><label for="stLng">Bujur (longitude)</label><input id="stLng" inputmode="decimal" placeholder="106.8456"></div></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn alt sm" id="stHere">Pakai lokasi saya sekarang</button><a class="btn ghost sm" id="stMap" target="_blank" rel="noopener">Cek di Google Maps</a></div>
+          <p class="hint">Cara lain: buka Google Maps, tekan lama titik kantor, lalu salin angka koordinatnya ke sini.</p>
+          <div id="stStat"></div>
+          <label for="stRad">Radius absen (meter)</label><input id="stRad" type="number" min="20" max="5000" step="10">
+          <p class="hint">100 m cocok untuk satu gedung. Perbesar kalau sinyal GPS di dalam gedung sering meleset.</p>
+          <div class="toggle-row"><div><b>Wajib absen di kantor</b><span>Kalau dimatikan, peserta bisa absen dari mana saja, tapi jaraknya tetap tercatat.</span></div>
+            <label class="switch"><input type="checkbox" id="stWajib" aria-label="Wajib absen di kantor"><span></span></label></div>
+
+          <h2 style="margin-top:26px">Jam kerja</h2>
+          <div class="two"><div><label for="stMasuk">Batas jam masuk</label><input type="time" id="stMasuk"></div><div><label for="stPulang">Jam pulang</label><input type="time" id="stPulang"></div></div>
+          <label>Hari kerja</label>
+          <div class="days" id="stHari"></div>
+          <button class="btn full" id="stSimpan" style="margin-top:22px">Simpan pengaturan</button>
+        </form>
+        <div class="card">
+          <h2>Hari libur</h2><p>Tanggal di sini tidak dihitung sebagai tidak hadir.</p>
+          <form id="fLib" novalidate>
+            <div class="two"><div><label for="lbDari">Tanggal</label><input type="date" id="lbDari"></div><div><label for="lbSampai">Sampai <span class="muted" style="font-weight:500">(opsional)</span></label><input type="date" id="lbSampai"></div></div>
+            <label for="lbKet">Keterangan</label><input id="lbKet" maxlength="120" placeholder="Contoh: Hari Raya Natal">
+            <button class="btn alt full" style="margin-top:12px" id="lbTambah">Tambah hari libur</button>
+          </form>
+          <div id="lbList" style="margin-top:14px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PESERTA -->
+    <section id="vPeserta" hidden>
+      <div class="ph"><div><h1>Peserta magang</h1><p>Peserta nonaktif tidak bisa masuk dan tidak dihitung di rekap.</p></div>
+        <div class="acts"><button class="btn" id="btnTambahP"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Tambah peserta</button></div></div>
+      <div class="card" style="padding:8px 8px 4px"><div class="tbl-wrap"><table id="pTabel"></table></div></div>
+    </section>
+
+    <!-- AKUN -->
+    <section id="vAkun" hidden>
+      <div class="ph"><div><h1>Akun</h1><p id="akInfo"></p></div></div>
+      <div class="card" style="max-width:480px">
+        <h2>Ganti kata sandi</h2>
+        <form id="formSandi">
+          <label for="sLama">Kata sandi sekarang</label><div class="pw"><input id="sLama" type="password" autocomplete="current-password"><button type="button" data-pw="sLama">Lihat</button></div>
+          <label for="sBaru">Kata sandi baru</label><div class="pw"><input id="sBaru" type="password" autocomplete="new-password" placeholder="Minimal 6 karakter"><button type="button" data-pw="sBaru">Lihat</button></div>
+          <button class="btn full" style="margin-top:18px">Simpan kata sandi</button>
+        </form>
+      </div>
+      <button class="btn danger" id="btnLogout" style="margin-top:14px">Keluar dari akun</button>
+    </section>
+  </main>
+</div>
+
+<script src="common.js"></script>
+<script>
+const IC = {
+  cam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>',
+  doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>',
+  mega: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16 9a3 3 0 0 1 0 6M19 6a7 7 0 0 1 0 12"/></svg>',
+  user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 12 0v1"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>',
+};
+const BLN = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+let A = null, POST = [], TOTAL = 0, tFilter = "semua", HARI = null, hFilter = "semua", REKAP = null;
+const today = () => A.tanggal;
+const p2 = n => String(n).padStart(2, "0");
+const iso = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+const inisial = n => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase();
+const thumb = (f, ket) => f ? `<img class="thumb" loading="lazy" src="${fileUrl("foto", f)}" alt="Foto ${esc(ket)}" data-zoom="${esc(ket)}">` : `<span class="thumb none" aria-hidden="true">${IC.cam}</span>`;
+const kosong = (ikon, judul, teks, tombol) => `<div class="empty"><div class="ill">${ikon}</div><b>${judul}</b>${teks}${tombol || ""}</div>`;
+function dblock(p) {
+  if (!p.batas) return `<div class="dblock ann">${IC.mega}</div>`;
+  const d = _d(p.batas); return `<div class="dblock ${d < sekarang() ? "closed" : ""}"><b>${d.getDate()}</b><small>${BLN[d.getMonth()]}</small></div>`;
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-pw]"); if (!b) return;
+  const i = $("#" + b.dataset.pw); i.type = i.type === "password" ? "text" : "password"; b.textContent = i.type === "password" ? "Lihat" : "Tutup"; });
+
+/* ================= LOGIN ================= */
+$("#formAuth").onsubmit = async e => {
+  e.preventDefault(); $("#err").textContent = "";
+  await sibuk($("#btnAuth"), async () => {
+    try { await api("login_admin", { username: $("#fUser").value, sandi: $("#fPass").value }); $("#fPass").value = ""; await mulai(); }
+    catch (er) { $("#err").textContent = er.message; }
+  }, "Memeriksa…");
+};
+async function keluar() { try { await api("logout"); } catch (e) {} A = null; tampil(false); }
+$("#btnLogout").onclick = $("#btnLogout2").onclick = keluar;
+function tampil(on) { $("#auth").hidden = on; $("#app").hidden = !on; }
+
+async function mulai() {
+  try { A = await api("admin_saya"); }
+  catch (e) { tampil(false); if (e.status !== 401) $("#err").textContent = e.message; return; }
+  setJamServer(A.jam_server, A.tanggal);
+  $("#sfAv").textContent = inisial(A.admin.nama); $("#sfNama").textContent = A.admin.nama; $("#sfUser").textContent = "@" + A.admin.username;
+  $("#akInfo").textContent = `Masuk sebagai ${A.admin.nama} (@${A.admin.username})`;
+  infoKerja();
+  setBadgeIzin(A.izin_menunggu);
+  $("#hTgl").value = today(); setPreset("bulan");
+  tampil(true); buka();
+}
+
+/* ================= NAVIGASI ================= */
+const VIEWS = ["hari", "rekap", "tugas", "izin", "peserta", "pengaturan", "akun"];
+function buka() {
+  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "hari";
+  VIEWS.forEach(x => $("#v" + x[0].toUpperCase() + x.slice(1)).hidden = x !== v);
+  $$("#nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  if (!A) return;
+  ({ hari: muatHari, rekap: muatRekap, tugas: muatPosting, izin: muatIzin, peserta: muatPeserta, pengaturan: muatPengaturan }[v] || (() => {}))();
+  window.scrollTo(0, 0);
+}
+$$("#nav button").forEach(b => b.onclick = () => location.hash = b.dataset.v);
+addEventListener("hashchange", buka);
+function setBadge(n) { $("#badge").hidden = !n; $("#badge").textContent = n; }
+function setBadgeIzin(n) { $("#badgeIzin").hidden = !n; $("#badgeIzin").textContent = n; }
+const HARI_NAMA = ["", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
+function infoKerja() {
+  const L = A.lokasi, hk = A.setelan.hari_kerja.split(",").map(Number);
+  $("#jkMasuk").textContent = "Masuk " + jam5(A.jam_masuk); $("#jkPulang").textContent = "Pulang " + jam5(A.jam_pulang);
+  $("#jkLokasi").textContent = L.siap ? `${L.wajib ? "Wajib di kantor" : "Lokasi hanya dicatat"}, radius ${L.radius} m` : "Lokasi kantor belum diatur";
+  $("#jkLokasiKet").textContent = `Hari kerja ${hk.map(d => HARI_NAMA[d]).join(", ")}.`;
+}
+const pinIc = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>';
+const teksJarak = m => m >= 1000 ? (m / 1000).toFixed(1).replace(".", ",") + " km" : m + " m";
+function jarakHtml(m, lat, lng) {
+  if (m === null || m === undefined) return "";
+  const jauh = A.lokasi.siap && m > A.lokasi.radius;
+  const t = `<span class="dist ${jauh ? "far" : ""}">${pinIc}${teksJarak(m)}</span>`;
+  return lat ? `<a href="https://www.google.com/maps?q=${lat},${lng}" target="_blank" rel="noopener" title="Lihat titik absen di peta" style="text-decoration:none">${t}</a>` : t;
+}
+
+/* ================= HARI INI ================= */
+async function muatHari() {
+  try { HARI = await api("dashboard&tanggal=" + $("#hTgl").value, null, { get: true }); } catch (e) { return toast(e.message, "bad"); }
+  const ini = HARI.tanggal === today();
+  $("#hJudul").textContent = ini ? "Kehadiran hari ini" : "Kehadiran";
+  $("#hTglTeks").textContent = fmtTglPanjang(HARI.tanggal);
+  $("#hLibur").hidden = HARI.kerja; $("#hLibur").textContent = HARI.libur ? `Hari libur: ${HARI.libur}.` : "Tanggal ini bukan hari kerja.";
+  $("#hWarnLok").hidden = HARI.lokasi.siap;
+  setBadgeIzin(HARI.izin_menunggu);
+  renderHari();
+  setBadge(HARI.tugas.reduce((s, t) => s + Number(t.belum_dinilai || 0), 0));
+  const aktif = HARI.tugas.filter(t => _d(t.batas) >= sekarang());
+  $("#hTugas").innerHTML = aktif.map(t => `<div class="mini">${dblock(t)}<div class="t"><b>${esc(t.judul)}</b><span>${t.masuk} dari ${HARI.total_peserta} sudah mengumpulkan${+t.belum_dinilai ? `, ${t.belum_dinilai} menunggu nilai` : ""}</span></div>
+      <button class="btn alt sm" data-sub="${t.id}">Periksa</button></div>`).join("")
+    || kosong(IC.doc, "Tidak ada tugas yang sedang berjalan", "Buat tugas supaya peserta tahu apa yang harus dikerjakan.", `<br><a class="btn sm" href="#tugas" style="margin-top:12px">Buat tugas</a>`);
+}
+const izinOk = p => !p.jam_masuk && p.izin_status === "disetujui";
+const KAT = [
+  ["tepat", "Tepat waktu", "var(--ok)", p => p.status_masuk === "tepat"],
+  ["terlambat", "Terlambat", "var(--late)", p => p.status_masuk === "terlambat"],
+  ["izin", "Izin/sakit", "var(--ink-2)", izinOk],
+  ["belum", "Belum absen", "#CDD2E2", p => !p.jam_masuk && !izinOk(p)],
+];
+function renderHari() {
+  const L = HARI.list, hadir = L.filter(p => p.jam_masuk).length;
+  $("#hBig").innerHTML = `${hadir}<small>/${L.length}</small>`;
+  $("#hBigKet").textContent = L.length ? `peserta sudah hadir, ${L.filter(p => p.jam_pulang).length} sudah pulang` : "belum ada peserta aktif";
+  $("#hBar").innerHTML = L.length ? KAT.map(([, , c, f]) => { const n = L.filter(f).length; return n ? `<i style="flex:${n};background:${c}"></i>` : ""; }).join("") : "";
+  $("#hKeys").innerHTML = `<button data-f="semua" class="${hFilter === "semua" ? "on" : ""}">Semua <b>${L.length}</b></button>` +
+    KAT.map(([k, l, c, f]) => `<button data-f="${k}" class="${hFilter === k ? "on" : ""}"><i style="background:${c}"></i>${l} <b>${L.filter(f).length}</b></button>`).join("");
+  const f = hFilter === "semua" ? () => true : KAT.find(k => k[0] === hFilter)[3];
+  $("#hList").innerHTML = L.filter(f).map(p => p.jam_masuk
+    ? `<div class="pc"><div class="ph2">${thumb(p.foto_masuk, p.nama + ", masuk " + jam5(p.jam_masuk))}${thumb(p.foto_pulang, p.nama + ", pulang " + jam5(p.jam_pulang))}</div>
+      <div class="inf"><div class="nm">${esc(p.nama)}</div>
+        <div class="ln">Masuk <b>${jam5(p.jam_masuk)}</b>${tagHtml(p.status_masuk)}${jarakHtml(p.jarak_masuk, p.lat_masuk, p.lng_masuk)}</div>
+        <div class="ln">Pulang ${p.jam_pulang ? `<b>${jam5(p.jam_pulang)}</b>${tagHtml(p.status_pulang)}${jarakHtml(p.jarak_pulang, p.lat_pulang, p.lng_pulang)}` : "<span>belum</span>"}</div></div></div>`
+    : `<div class="pc belum"><div class="ph2">${thumb(null)}</div><div class="inf"><div class="nm">${esc(p.nama)}</div><div class="ln">${esc(p.sekolah || "")}</div><div class="ln">${
+        izinOk(p) ? `<span class="tag info">${p.izin_jenis === "sakit" ? "Sakit" : "Izin"}</span>` : p.izin_status === "menunggu" ? `<span class="tag grey">Belum absen</span><a href="#izin" class="tag late plain" style="text-decoration:none">Ajukan ${p.izin_jenis}, menunggu</a>` : '<span class="tag grey">Belum absen</span>'}</div></div></div>`).join("")
+    || `<div style="grid-column:1/-1">${kosong(IC.user, L.length ? "Tidak ada peserta di kategori ini" : "Belum ada peserta aktif", L.length ? "Pilih kategori lain di atas." : "Aktifkan peserta di menu Peserta.")}</div>`;
+}
+$("#hKeys").onclick = e => { const b = e.target.closest("button"); if (b) { hFilter = b.dataset.f; renderHari(); } };
+$("#hTgl").onchange = muatHari; $("#hRefresh").onclick = () => sibuk($("#hRefresh"), muatHari, "Memuat…");
+$("#hTugas").onclick = e => { const b = e.target.closest("[data-sub]"); if (b) lihatPengumpulan(+b.dataset.sub); };
+
+/* ================= REKAP ================= */
+function setPreset(p) {
+  const n = new Date(today() + "T00:00"); let d, s;
+  if (p === "bulan") { d = new Date(n.getFullYear(), n.getMonth(), 1); s = new Date(n.getFullYear(), n.getMonth() + 1, 0); }
+  else if (p === "bulanlalu") { d = new Date(n.getFullYear(), n.getMonth() - 1, 1); s = new Date(n.getFullYear(), n.getMonth(), 0); }
+  else if (p === "minggu") { d = new Date(n); d.setDate(n.getDate() - ((n.getDay() + 6) % 7)); s = new Date(d); s.setDate(d.getDate() + 6); }
+  else return;
+  $("#rPreset").value = p; $("#rDari").value = iso(d); $("#rSampai").value = iso(s);
+}
+$("#rPreset").onchange = () => { setPreset($("#rPreset").value); if ($("#rPreset").value !== "custom") muatRekap(); else $("#rDari").focus(); };
+$("#rDari").onchange = $("#rSampai").onchange = () => { $("#rPreset").value = "custom"; muatRekap(); };
+$("#rCari").oninput = () => renderRekap();
+async function muatRekap() {
+  try { REKAP = await api(`rekap&dari=${$("#rDari").value}&sampai=${$("#rSampai").value}`, null, { get: true }); } catch (e) { return toast(e.message, "bad"); }
+  $("#rKet").textContent = `${fmtTgl(REKAP.dari)} sampai ${fmtTgl(REKAP.sampai)}`;
+  renderRekap();
+}
+function renderRekap() {
+  if (!REKAP) return;
+  const q = $("#rCari").value.toLowerCase();
+  const L = REKAP.list.filter(p => !q || (p.nama + " " + (p.sekolah || "")).toLowerCase().includes(q));
+  const warna = v => v === null ? "#CDD2E2" : v >= 90 ? "var(--ok)" : v >= 75 ? "var(--late)" : "var(--bad)";
+  const n = (v, cls) => v ? `<span class="tag plain ${cls}">${v}</span>` : `<span class="muted">0</span>`;
+  $("#rTabel").innerHTML = `<tr><th>Peserta</th><th class="num">Hadir</th><th class="num">Tepat waktu</th><th class="num">Terlambat</th><th class="num">Pulang awal</th><th class="num" title="Absen masuk tapi tidak absen pulang">Tanpa absen pulang</th><th class="num">Izin</th><th class="num">Sakit</th><th class="num">Tidak hadir</th><th style="min-width:150px">Kehadiran</th></tr>` +
+    (L.map(p => `<tr class="click" data-id="${p.id}" tabindex="0"><td><div class="who2"><span class="av">${inisial(p.nama)}</span><div><b>${esc(p.nama)}</b><div class="meta">${esc(p.sekolah || "")}</div></div></div></td>
+      <td class="num"><b>${p.hadir}</b><span class="muted"> / ${p.hari_kerja}</span></td><td class="num">${p.tepat}</td>
+      <td class="num">${n(p.terlambat, "late")}</td><td class="num">${n(p.pulang_awal, "bad")}</td><td class="num">${n(p.lupa_pulang, "grey")}</td><td class="num">${n(p.izin, "info")}</td><td class="num">${n(p.sakit, "info")}</td><td class="num">${n(p.tidak_hadir, "bad")}</td>
+      <td><div style="display:flex;align-items:center;gap:10px"><div class="pbar" style="flex:1"><i style="width:${p.persen || 0}%;background:${warna(p.persen)}"></i></div><b style="min-width:38px;font-variant-numeric:tabular-nums">${p.persen === null ? "–" : p.persen + "%"}</b></div></td></tr>`).join("")
+    || `<tr><td colspan="10">${kosong(IC.user, "Tidak ada peserta", q ? "Tidak ada nama yang cocok dengan pencarian." : "Belum ada peserta aktif.")}</td></tr>`);
+}
+$("#rTabel").onclick = e => { const r = e.target.closest("tr[data-id]"); if (r) detailPeserta(+r.dataset.id); };
+$("#rTabel").onkeydown = e => { if (e.key === "Enter") { const r = e.target.closest("tr[data-id]"); if (r) detailPeserta(+r.dataset.id); } };
+async function detailPeserta(id) {
+  const dari = $("#rDari").value, sampai = $("#rSampai").value;
+  let d; try { d = await api(`rekap_peserta&id=${id}&dari=${dari}&sampai=${sampai}`, null, { get: true }); } catch (e) { return toast(e.message, "bad"); }
+  const r = REKAP.list.find(p => p.id === id) || {};
+  openModal(d.peserta.nama, `<p class="meta">${esc(d.peserta.sekolah || "")}, @${esc(d.peserta.username)}. Periode ${fmtTgl(dari)} sampai ${fmtTgl(sampai)}.</p>
+    <p style="margin:10px 0 6px">Hadir <b>${r.hadir ?? 0}</b> dari ${r.hari_kerja ?? 0} hari kerja, terlambat <b>${r.terlambat ?? 0}</b> kali, izin <b>${r.izin ?? 0}</b>, sakit <b>${r.sakit ?? 0}</b>, tidak hadir <b>${r.tidak_hadir ?? 0}</b> hari.</p>
+    ${d.izin.map(i => `<div class="callout info" style="margin:8px 0;padding:10px 14px"><b>${i.jenis === "sakit" ? "Sakit" : "Izin"} ${rentang(i.mulai, i.selesai)}</b>: ${esc(i.alasan)}</div>`).join("")}
+    ${d.list.map(a => `<div class="det-row"><div><b>${fmtTgl(a.tanggal)}</b></div>
+      <div class="c">${thumb(a.foto_masuk, d.peserta.nama + ", masuk " + fmtTgl(a.tanggal) + " " + jam5(a.jam_masuk))}<div>Masuk<br><b>${jam5(a.jam_masuk)}</b> ${tagHtml(a.status_masuk)} ${jarakHtml(a.jarak_masuk)}</div></div>
+      <div class="c">${thumb(a.foto_pulang, d.peserta.nama + ", pulang " + fmtTgl(a.tanggal) + " " + jam5(a.jam_pulang))}<div>Pulang<br><b>${jam5(a.jam_pulang)}</b> ${tagHtml(a.status_pulang)} ${jarakHtml(a.jarak_pulang)}</div></div></div>`).join("")
+      || kosong(IC.cam, "Tidak ada absen di periode ini", "Pilih periode lain untuk melihat riwayatnya.")}`, { wide: true, noFocus: true });
+}
+const unduh = jenis => location.href = `api.php?aksi=rekap_csv&jenis=${jenis}&dari=${$("#rDari").value}&sampai=${$("#rSampai").value}`;
+$("#csvRingkas").onclick = () => unduh("ringkas"); $("#csvHarian").onclick = () => unduh("harian");
+
+/* ================= TUGAS & PENGUMUMAN ================= */
+async function muatPosting() {
+  let r; try { r = await api("posting_list", null, { get: true }); } catch (e) { return toast(e.message, "bad"); }
+  POST = r.list; TOTAL = r.total_peserta;
+  const perlu = POST.reduce((s, p) => s + Number(p.belum_dinilai || 0), 0);
+  setBadge(perlu);
+  $("#tKet").textContent = perlu ? `${perlu} jawaban menunggu nilai` : "Beri tugas, lalu periksa dan nilai jawaban peserta.";
+  renderPosting();
+}
+function renderPosting() {
+  const f = { semua: () => 1, tugas: p => p.batas, nilai: p => +p.belum_dinilai > 0, info: p => !p.batas }[tFilter];
+  const cnt = { semua: POST.length, nilai: POST.filter(p => +p.belum_dinilai > 0).length, tugas: POST.filter(p => p.batas).length, info: POST.filter(p => !p.batas).length };
+  $$("#tFilter button").forEach(b => { b.classList.toggle("on", b.dataset.f === tFilter); b.innerHTML = b.textContent.replace(/\s*\d+$/, "") + (cnt[b.dataset.f] ? `<span class="n">${cnt[b.dataset.f]}</span>` : ""); });
+  $("#tList").innerHTML = POST.filter(f).map(p => {
+    const lewat = p.batas && _d(p.batas) < sekarang(), pct = TOTAL ? p.masuk / TOTAL * 100 : 0;
+    return `<div class="post">${dblock(p)}
+      <div style="min-width:0"><h3>${esc(p.judul)}</h3>
+        <p class="sub">${p.batas ? (lewat ? `Ditutup ${fmtWaktu(p.batas)}` : `Batas ${fmtWaktu(p.batas)}, ${sisaWaktu(p.batas)}`) : `Pengumuman, ${fmtWaktu(p.dibuat)}`}${p.lampiran ? ", ada lampiran" : ""}</p>
+        ${+p.belum_dinilai ? `<span class="tag late" style="margin-top:8px">${p.belum_dinilai} menunggu nilai</span>` : ""}</div>
+      ${p.batas ? `<div class="prog"><div class="t"><span>Terkumpul</span><b>${p.masuk} dari ${TOTAL}</b></div><div class="bar"><i style="width:${pct}%"></i></div></div>` : `<div class="prog"></div>`}
+      <div class="acts">${p.batas ? `<button class="btn sm" data-a="sub" data-id="${p.id}">Periksa jawaban</button>` : ""}
+        <button class="btn alt sm" data-a="edit" data-id="${p.id}">Edit</button><button class="btn ghost sm" data-a="hapus" data-id="${p.id}" style="color:var(--bad)">Hapus</button></div></div>`;
+  }).join("") || (tFilter === "semua"
+    ? kosong(IC.doc, "Belum ada tugas atau pengumuman", "Tugas pertama akan langsung muncul di HP peserta.", `<br><button class="btn" id="btnBaru2">Buat tugas pertama</button>`)
+    : tFilter === "nilai" ? kosong(IC.check, "Semua jawaban sudah dinilai", "Jawaban baru dari peserta akan muncul di sini.")
+    : kosong(IC.doc, "Belum ada di kategori ini", "Pilih kategori lain di atas."));
+  const b2 = $("#btnBaru2"); if (b2) b2.onclick = () => formPosting(null);
+}
+$("#tFilter").onclick = e => { const b = e.target.closest("button"); if (b) { tFilter = b.dataset.f; renderPosting(); } };
+$("#tList").onclick = async e => {
+  const b = e.target.closest("[data-a]"); if (!b) return;
+  const id = +b.dataset.id, p = POST.find(x => x.id === id);
+  if (b.dataset.a === "sub") lihatPengumpulan(id);
+  if (b.dataset.a === "edit") formPosting(p);
+  if (b.dataset.a === "hapus") {
+    if (!await konfirmasi(`Hapus “${p.judul}”?`, p.batas && +p.masuk ? `<b>${p.masuk} jawaban peserta</b> beserta filenya ikut terhapus. Ini tidak bisa dibatalkan.` : "Ini tidak bisa dibatalkan.", "Hapus")) return;
+    try { await api("posting_hapus", { id }); toast("Dihapus", "ok"); muatPosting(); } catch (er) { toast(er.message, "bad"); }
+  }
+};
+$("#btnBaru").onclick = () => formPosting(null);
+
+function formPosting(p) {
+  const besok = new Date(today() + "T17:00"); besok.setDate(besok.getDate() + 1);
+  const b = openModal(p ? "Edit" : "Buat tugas baru", `<form id="fPost">
+    <div class="seg"><button type="button" data-j="tugas">Tugas</button><button type="button" data-j="info">Pengumuman</button></div>
+    <p class="hint" id="jHint"></p>
+    <label for="pJudul">Judul</label><input id="pJudul" maxlength="150" value="${esc(p?.judul || "")}" placeholder="Contoh: Laporan mingguan #5">
+    <label for="pIsi">Instruksi</label><textarea id="pIsi" rows="6" placeholder="Jelaskan apa yang harus dikerjakan dan dalam bentuk apa jawabannya dikirim.">${esc(p?.isi || "")}</textarea>
+    <div id="boxBatas"><label for="pBatas">Batas pengumpulan</label><input type="datetime-local" id="pBatas" value="${(p?.batas || iso(besok) + " 17:00").slice(0, 16).replace(" ", "T")}">
+      <div class="chips" style="margin:8px 0 0" id="quick"><button type="button" data-d="1">Besok 17.00</button><button type="button" data-d="3">3 hari lagi</button><button type="button" data-d="7">1 minggu lagi</button></div></div>
+    <label>Lampiran <span class="muted" style="font-weight:500">(opsional, maks. 10 MB)</span></label>
+    ${p?.lampiran ? `<div class="file-chip" style="margin-bottom:8px"><span class="ic">${esc(ext(p.lampiran_asli))}</span><span class="nm">${esc(p.lampiran_asli)}</span><label style="margin:0;display:flex;gap:6px;align-items:center;color:var(--bad);font-size:13px"><input type="checkbox" id="hapusLamp" style="width:auto"> Hapus</label></div>` : ""}
+    <input type="file" id="pLamp">
+    <div class="progress" id="prog" hidden><i></i></div>
+    <div class="row"><button type="button" class="btn alt" data-close>Batal</button><button class="btn" id="pSimpan">${p ? "Simpan perubahan" : "Terbitkan"}</button></div>
+  </form>`);
+  let jenis = p ? (p.batas ? "tugas" : "info") : "tugas";
+  const setJ = j => { jenis = j; $$("[data-j]", b).forEach(x => x.classList.toggle("on", x.dataset.j === j)); $("#boxBatas", b).hidden = j !== "tugas";
+    $("#mTitle").textContent = p ? "Edit" : j === "tugas" ? "Buat tugas baru" : "Buat pengumuman";
+    $("#jHint", b).textContent = j === "tugas" ? "Peserta mengumpulkan jawaban, lalu kamu memberi nilai." : "Hanya informasi. Peserta tidak perlu mengumpulkan apa pun."; };
+  $$("[data-j]", b).forEach(x => x.onclick = () => setJ(x.dataset.j)); setJ(jenis);
+  $("#quick", b).onclick = e => { const q = e.target.closest("[data-d]"); if (!q) return;
+    const d = new Date(today() + "T17:00"); d.setDate(d.getDate() + +q.dataset.d); $("#pBatas", b).value = iso(d) + "T17:00"; };
+  $("#fPost", b).onsubmit = async e => {
+    e.preventDefault();
+    if (!$("#pJudul", b).value.trim()) { $("#pJudul", b).focus(); return toast("Isi judulnya dulu", "bad"); }
+    if (jenis === "tugas" && !$("#pBatas", b).value) return toast("Isi batas pengumpulan", "bad");
+    const fd = new FormData(); if (p) fd.append("id", p.id);
+    fd.append("judul", $("#pJudul", b).value); fd.append("isi", $("#pIsi", b).value);
+    fd.append("batas", jenis === "tugas" ? $("#pBatas", b).value : "");
+    const lf = $("#pLamp", b).files[0]; if (lf) { if (lf.size > 10 * 1048576) return toast("Lampiran lebih dari 10 MB", "bad"); fd.append("lampiran", lf); }
+    if ($("#hapusLamp", b)?.checked) fd.append("hapus_lampiran", "1");
+    const pr = $("#prog", b); pr.hidden = !lf;
+    await sibuk($("#pSimpan", b), async () => {
+      try { await upload("posting_simpan", fd, x => $("i", pr).style.width = x * 100 + "%");
+        closeModal(); toast(p ? "Perubahan disimpan" : "Diterbitkan, peserta sudah bisa melihatnya", "ok"); muatPosting(); }
+      catch (er) { toast(er.message, "bad"); pr.hidden = true; }
+    }, "Menyimpan…");
+  };
+}
+
+/* ----- periksa & nilai ----- */
+let subFilter = "semua";
+async function lihatPengumpulan(pid) {
+  let d; try { d = await api("pengumpulan&posting_id=" + pid, null, { get: true }); } catch (e) { return toast(e.message, "bad"); }
+  const L = d.list;
+  const b = openModal(d.posting.judul, `
+    <p class="meta">Batas ${fmtWaktu(d.posting.batas)}</p>
+    <div style="margin:12px 0 14px"><div class="between" style="font-size:13px;font-weight:600;color:var(--mute);margin-bottom:6px"><span id="sumTxt"></span></div><div class="bar"><i id="sumBar"></i></div></div>
+    <details style="margin-bottom:14px"><summary style="cursor:pointer;font-weight:700;font-size:14px;color:var(--ink)">Lihat instruksi tugas</summary><div class="isi" style="margin-top:8px;font-size:14px">${esc(d.posting.isi || "Tidak ada instruksi tertulis.")}</div>
+      ${d.posting.lampiran ? `<div style="margin-top:10px"><a class="file-chip" href="${fileUrl("lampiran", d.posting.lampiran)}" target="_blank"><span class="ic">${esc(ext(d.posting.lampiran_asli))}</span><span class="nm">${esc(d.posting.lampiran_asli)}</span><span class="go">Buka</span></a></div>` : ""}</details>
+    <div class="chips" id="sF"></div>
+    <div id="subs"></div>`, { wide: true, noFocus: true });
+  const render = () => {
+    const kb = L.filter(x => x.id), dn = kb.filter(x => x.nilai !== null);
+    $("#sumTxt", b).textContent = `${kb.length} dari ${L.length} sudah mengumpulkan, ${dn.length} sudah dinilai`;
+    $("#sumBar", b).style.width = (L.length ? kb.length / L.length * 100 : 0) + "%";
+    const C = { semua: L.length, nilai: kb.length - dn.length, sudah: dn.length, belum: L.length - kb.length };
+    $("#sF", b).innerHTML = [["semua", "Semua"], ["nilai", "Perlu dinilai"], ["sudah", "Sudah dinilai"], ["belum", "Belum mengumpulkan"]]
+      .map(([k, l]) => `<button data-f="${k}" class="${subFilter === k ? "on" : ""}">${l}<span class="n">${C[k]}</span></button>`).join("");
+    const f = { semua: () => 1, nilai: x => x.id && x.nilai === null, sudah: x => x.nilai !== null, belum: x => !x.id }[subFilter];
+    $("#subs", b).innerHTML = L.filter(f).map(x => !x.id
+      ? `<div class="subm belum"><div class="who"><span class="av">${inisial(x.nama)}</span><div><b>${esc(x.nama)}</b><div class="meta">${esc(x.sekolah || "")}</div></div></div><span class="tag grey">Belum mengumpulkan</span></div>`
+      : `<div class="subm" data-id="${x.id}"><div class="between"><div class="who"><span class="av">${inisial(x.nama)}</span><div><b>${esc(x.nama)}</b><div class="meta">Dikirim ${fmtWaktu(x.waktu)}</div></div></div>
+          <div>${x.terlambat ? '<span class="tag late">Terlambat</span> ' : ""}${x.nilai !== null ? `<span class="tag ok">Nilai ${x.nilai}</span>` : '<span class="tag info">Perlu dinilai</span>'}</div></div>
+        ${x.catatan ? `<div class="ans">${esc(x.catatan)}</div>` : ""}
+        ${x.file ? `<div style="margin-top:10px"><a class="file-chip" href="${fileUrl("tugas", x.file)}" target="_blank" rel="noopener"><span class="ic">${esc(ext(x.file_asli || x.file))}</span><span class="nm">${esc(x.file_asli || x.file)}</span><span class="go">Buka</span></a></div>` : ""}
+        <form class="grade"><input type="number" min="0" max="100" placeholder="0–100" value="${x.nilai ?? ""}" aria-label="Nilai" name="n">
+          <textarea placeholder="Komentar untuk peserta (opsional)" name="k" aria-label="Komentar">${esc(x.komentar || "")}</textarea>
+          <button class="btn ${x.nilai !== null ? "alt" : ""}">${x.nilai !== null ? "Perbarui nilai" : "Simpan nilai"}</button></form></div>`).join("")
+      || kosong(IC.check, "Tidak ada di kategori ini", "Pilih kategori lain di atas.");
+  };
+  $("#sF", b).onclick = e => { const x = e.target.closest("button"); if (x) { subFilter = x.dataset.f; render(); } };
+  $("#subs", b).onsubmit = async e => {
+    e.preventDefault();
+    const fm = e.target, id = +fm.closest(".subm").dataset.id, x = L.find(y => y.id === id), n = fm.n.value.trim();
+    if (n !== "" && (+n < 0 || +n > 100)) return toast("Nilai harus 0 sampai 100", "bad");
+    await sibuk(fm.querySelector("button"), async () => {
+      try { await api("nilai", { id, nilai: n, komentar: fm.k.value });
+        x.nilai = n === "" ? null : Math.round(+n); x.komentar = fm.k.value;
+        toast(n === "" ? "Nilai dikosongkan" : `Nilai ${x.nilai} untuk ${x.nama} disimpan`, "ok");
+        setTimeout(render, 10); muatPosting();
+      } catch (er) { toast(er.message, "bad"); }
+    }, "Menyimpan…");
+  };
+  render();
+}
+
+/* ================= IZIN & SAKIT ================= */
+const tglPendek = t => { const d = new Date(t + "T00:00"); return `${d.getDate()} ${BLN[d.getMonth()]}`; };
+const rentang = (a, b) => a === b ? fmtTgl(a) : `${tglPendek(a)} sampai ${fmtTgl(b)}`;
+const ST_IZIN = { menunggu: ["late", "Menunggu"], disetujui: ["ok", "Disetujui"], ditolak: ["bad", "Ditolak"] };
+let izFilter = "menunggu", IZ = [];
+async function muatIzin() {
+  try { IZ = await api("izin_list&status=" + izFilter, null, { get: true }); } catch (e) { return toast(e.message, "bad"); }
+  $$("#izFilter button").forEach(b => b.classList.toggle("on", b.dataset.f === izFilter));
+  const nMenunggu = IZ.filter(i => i.status === "menunggu").length;
+  if (izFilter === "menunggu") setBadgeIzin(nMenunggu);
+  $("#izKet").textContent = izFilter === "menunggu" ? (nMenunggu ? `${nMenunggu} pengajuan menunggu keputusanmu` : "Setujui atau tolak pengajuan dari peserta.") : "Semua pengajuan, terbaru di atas.";
+  const hari = i => Math.round((new Date(i.selesai) - new Date(i.mulai)) / 864e5) + 1;
+  $("#izList").innerHTML = IZ.map(i => `<div class="iz" data-id="${i.id}">
+    <div class="top"><div class="who2"><span class="av">${inisial(i.nama)}</span><div><b>${esc(i.nama)}</b><div class="meta">${esc(i.sekolah || "")}, diajukan ${fmtWaktu(i.dibuat)}</div></div></div>
+      <span class="tag ${ST_IZIN[i.status][0]}">${ST_IZIN[i.status][1]}</span></div>
+    <div class="when"><span class="tag info plain">${i.jenis === "sakit" ? "Sakit" : "Izin"}</span><b>${rentang(i.mulai, i.selesai)}</b><span class="muted">${hari(i)} hari</span></div>
+    <div class="why">${esc(i.alasan)}</div>
+    ${i.file ? `<div style="margin-top:10px">${/\.(jpe?g|png)$/i.test(i.file) ? `<img class="thumb" style="width:84px;height:84px" src="${fileUrl("izin", i.file)}" alt="Lampiran" data-zoom="${esc(i.nama)}, ${esc(i.file_asli || "")}">` : `<a class="file-chip" href="${fileUrl("izin", i.file)}" target="_blank" rel="noopener"><span class="ic">${esc(ext(i.file_asli || i.file))}</span><span class="nm">${esc(i.file_asli || i.file)}</span><span class="go">Buka</span></a>`}</div>` : ""}
+    ${i.status === "menunggu"
+      ? `<div class="acts"><input name="cat" placeholder="Catatan untuk peserta (opsional)" aria-label="Catatan"><button class="btn danger" data-st="ditolak">Tolak</button><button class="btn" data-st="disetujui">Setujui</button></div>`
+      : `<p class="meta" style="margin-top:10px">Diputuskan ${fmtWaktu(i.diputus)}${i.catatan ? `. Catatan: ${esc(i.catatan)}` : ""}</p>`}</div>`).join("")
+    || kosong(IC.check, izFilter === "menunggu" ? "Tidak ada pengajuan yang menunggu" : "Belum ada pengajuan", "Pengajuan izin atau sakit dari HP peserta akan muncul di sini.");
+}
+$("#izFilter").onclick = e => { const b = e.target.closest("button"); if (b) { izFilter = b.dataset.f; muatIzin(); } };
+$("#izList").onclick = async e => {
+  const b = e.target.closest("[data-st]"); if (!b) return;
+  const box = b.closest(".iz"), i = IZ.find(x => x.id === +box.dataset.id), st = b.dataset.st;
+  await sibuk(b, async () => {
+    try { await api("izin_putus", { id: i.id, status: st, catatan: $("[name=cat]", box).value });
+      toast(`${i.jenis === "sakit" ? "Sakit" : "Izin"} ${i.nama} ${st}`, st === "disetujui" ? "ok" : ""); muatIzin(); }
+    catch (er) { toast(er.message, "bad"); }
+  }, "Menyimpan…");
+};
+
+/* ================= PENGATURAN ================= */
+async function muatPengaturan() {
+  try { A = { ...A, ...(await api("admin_saya", null, { get: true })) }; } catch (e) { return toast(e.message, "bad"); }
+  const s = A.setelan, hk = s.hari_kerja.split(",").map(Number);
+  $("#stNama").value = s.kantor_nama; $("#stLat").value = s.kantor_lat; $("#stLng").value = s.kantor_lng;
+  $("#stRad").value = s.radius; $("#stWajib").checked = s.wajib_lokasi === "1";
+  $("#stMasuk").value = s.jam_masuk; $("#stPulang").value = s.jam_pulang;
+  $("#stHari").innerHTML = [1, 2, 3, 4, 5, 6, 7].map(d => `<label><input type="checkbox" value="${d}" ${hk.includes(d) ? "checked" : ""}>${HARI_NAMA[d].slice(0, 3)}</label>`).join("");
+  statLokasi(); muatLibur();
+}
+function statLokasi() {
+  const lat = $("#stLat").value.replace(",", "."), lng = $("#stLng").value.replace(",", "."), ok = lat !== "" && lng !== "" && !isNaN(lat) && !isNaN(lng);
+  $("#stMap").hidden = !ok; if (ok) $("#stMap").href = `https://www.google.com/maps?q=${lat},${lng}`;
+  $("#stStat").innerHTML = ok ? `<div class="locstat ok">${pinIc}Lokasi kantor sudah diisi. Cek di Google Maps untuk memastikan titiknya tepat.</div>`
+    : `<div class="locstat late">${pinIc}Belum diisi. Selama kosong, peserta bisa absen dari mana saja.</div>`;
+}
+$("#stLat").oninput = $("#stLng").oninput = statLokasi;
+$("#stHere").onclick = () => {
+  if (!window.isSecureContext || !navigator.geolocation) return toast("Browser hanya bisa membaca lokasi di alamat https atau localhost. Isi koordinat manual dari Google Maps.", "bad");
+  const b = $("#stHere"), asli = b.textContent; b.disabled = true; b.textContent = "Membaca lokasi…";
+  navigator.geolocation.getCurrentPosition(p => {
+    $("#stLat").value = p.coords.latitude.toFixed(7); $("#stLng").value = p.coords.longitude.toFixed(7); statLokasi();
+    toast(`Lokasi terbaca (selisih sekitar ${Math.round(p.coords.accuracy)} m). Jangan lupa simpan.`, "ok"); b.disabled = false; b.textContent = asli;
+  }, e => { toast(e.code === 1 ? "Izin lokasi ditolak browser" : "Lokasi tidak terbaca, coba lagi", "bad"); b.disabled = false; b.textContent = asli; },
+  { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+};
+$("#fSet").onsubmit = async e => {
+  e.preventDefault();
+  const data = { kantor_nama: $("#stNama").value, kantor_lat: $("#stLat").value, kantor_lng: $("#stLng").value, radius: +$("#stRad").value,
+    wajib_lokasi: $("#stWajib").checked ? 1 : 0, jam_masuk: $("#stMasuk").value, jam_pulang: $("#stPulang").value,
+    hari_kerja: $$("#stHari input:checked").map(i => +i.value) };
+  await sibuk($("#stSimpan"), async () => {
+    try { await api("pengaturan_simpan", data); A = { ...A, ...(await api("admin_saya", null, { get: true })) }; infoKerja(); statLokasi(); toast("Pengaturan disimpan", "ok"); }
+    catch (er) { toast(er.message, "bad"); }
+  }, "Menyimpan…");
+};
+async function muatLibur() {
+  let L; try { L = await api("libur_list", null, { get: true }); } catch (e) { return toast(e.message, "bad"); }
+  $("#lbList").innerHTML = L.map(l => `<div class="lib ${l.tanggal < today() ? "past" : ""}">${dblock({ batas: l.tanggal + " 00:00:00" })}<div class="t"><b>${esc(l.keterangan)}</b><span>${fmtTglPanjang(l.tanggal)}</span></div>
+      <button class="btn ghost sm" data-hapus="${l.tanggal}" style="color:var(--bad)">Hapus</button></div>`).join("")
+    || `<p class="meta">Belum ada hari libur. Tambahkan tanggal merah atau cuti bersama di atas.</p>`;
+}
+$("#lbList").onclick = async e => { const b = e.target.closest("[data-hapus]"); if (!b) return;
+  try { await api("libur_hapus", { tanggal: b.dataset.hapus }); toast("Hari libur dihapus", "ok"); muatLibur(); } catch (er) { toast(er.message, "bad"); } };
+$("#fLib").onsubmit = async e => {
+  e.preventDefault();
+  await sibuk($("#lbTambah"), async () => {
+    try { await api("libur_tambah", { tanggal: $("#lbDari").value, sampai: $("#lbSampai").value, keterangan: $("#lbKet").value });
+      $("#lbDari").value = $("#lbSampai").value = $("#lbKet").value = ""; toast("Hari libur ditambahkan", "ok"); muatLibur(); }
+    catch (er) { toast(er.message, "bad"); }
+  }, "Menyimpan…");
+};
+
+/* ================= PESERTA ================= */
+$("#btnTambahP").onclick = () => {
+  const m = openModal("Tambah peserta", `<form id="fTP" novalidate>
+    <label for="tpN">Nama lengkap</label><input id="tpN" placeholder="Contoh: Budi Santoso">
+    <label for="tpS">Sekolah / kampus</label><input id="tpS" placeholder="Contoh: SMKN 1 Jakarta">
+    <div class="two"><div><label for="tpU">Username</label><input id="tpU" autocapitalize="none" spellcheck="false" placeholder="budi"></div>
+      <div><label for="tpM">Mulai magang</label><input type="date" id="tpM" value="${today()}"></div></div>
+    <label for="tpP">Kata sandi <span class="muted" style="font-weight:500">(kosongkan untuk dibuat otomatis)</span></label><input id="tpP" placeholder="Minimal 6 karakter">
+    <div class="row"><button type="button" class="btn alt" data-close>Batal</button><button class="btn" id="tpSimpan">Tambah peserta</button></div></form>`);
+  $("#tpN", m).oninput = () => { if (!$("#tpU", m).dataset.manual) $("#tpU", m).value = $("#tpN", m).value.trim().toLowerCase().split(/\s+/)[0]?.replace(/[^a-z0-9_.]/g, "") || ""; };
+  $("#tpU", m).oninput = () => $("#tpU", m).dataset.manual = 1;
+  $("#fTP", m).onsubmit = async e => {
+    e.preventDefault();
+    await sibuk($("#tpSimpan", m), async () => {
+      try { const r = await api("peserta_tambah", { nama: $("#tpN", m).value, sekolah: $("#tpS", m).value, username: $("#tpU", m).value, sandi: $("#tpP", m).value, mulai: $("#tpM", m).value });
+        const nama = $("#tpN", m).value;
+        openModal("Peserta ditambahkan", `<p>Berikan data masuk ini ke <b>${esc(nama)}</b>:</p>
+          <div class="pwd" style="flex-direction:column;align-items:stretch;gap:4px"><span class="meta">Username</span><code>${esc(r.username)}</code><span class="meta" style="margin-top:6px">Kata sandi</span><code>${esc(r.sandi)}</code></div>
+          <button class="btn full" id="cpAk" style="margin-top:12px">Salin pesan untuk peserta</button>
+          <p class="hint">Kata sandi hanya tampil sekali. Minta peserta menggantinya di menu Akun.</p>`, { noFocus: true });
+        $("#cpAk").onclick = async () => { const t = `Halo ${nama}! Akun absen magang ${A.setelan.kantor_nama}:\nAlamat: ${new URL("./", location.href).href}\nUsername: ${r.username}\nKata sandi: ${r.sandi}\nAbsen masuk paling lambat ${jam5(A.jam_masuk)}. Silakan ganti kata sandi setelah masuk.`;
+          try { await navigator.clipboard.writeText(t); toast("Pesan disalin, tinggal tempel di WhatsApp", "ok"); } catch (er) { toast("Gagal menyalin, catat manual ya", "bad"); } };
+        muatPeserta();
+      } catch (er) { toast(er.message, "bad"); }
+    }, "Menyimpan…");
+  };
+};
+let PES = [];
+async function muatPeserta() {
+  try { PES = await api("peserta_list", null, { get: true }); } catch (e) { return toast(e.message, "bad"); }
+  $("#pTabel").innerHTML = `<tr><th>Peserta</th><th>Username</th><th class="num">Total hadir</th><th>Absen terakhir</th><th>Aktif</th><th></th></tr>` +
+    (PES.map(p => `<tr data-id="${p.id}" style="${p.aktif ? "" : "opacity:.55"}"><td><div class="who2"><span class="av">${inisial(p.nama)}</span><div><b>${esc(p.nama)}</b><div class="meta">${esc(p.sekolah || "")}</div></div></div></td>
+      <td>@${esc(p.username)}</td><td class="num">${p.total_hadir} hari</td><td>${p.terakhir ? fmtTgl(p.terakhir) : '<span class="muted">Belum pernah</span>'}</td>
+      <td><label class="switch" title="${p.aktif ? "Aktif" : "Nonaktif"}"><input type="checkbox" data-a="aktif" ${p.aktif ? "checked" : ""} aria-label="Status aktif ${esc(p.nama)}"><span></span></label></td>
+      <td style="white-space:nowrap;text-align:right"><button class="btn alt sm" data-a="edit">Edit</button> <button class="btn ghost sm" data-a="reset">Reset sandi</button></td></tr>`).join("")
+    || `<tr><td colspan="6">${kosong(IC.user, "Belum ada peserta", "Akun peserta dibuat di database. Lihat README.")}</td></tr>`);
+}
+$("#pTabel").onchange = async e => {
+  if (e.target.dataset.a !== "aktif") return;
+  const p = PES.find(x => x.id === +e.target.closest("tr").dataset.id);
+  try { await api("peserta_simpan", { ...p, aktif: e.target.checked ? 1 : 0 }); toast(`${p.nama} ${e.target.checked ? "diaktifkan" : "dinonaktifkan"}`, "ok"); muatPeserta(); }
+  catch (er) { toast(er.message, "bad"); e.target.checked = !e.target.checked; }
+};
+$("#pTabel").onclick = async e => {
+  const b = e.target.closest("button[data-a]"); if (!b) return;
+  const p = PES.find(x => x.id === +b.closest("tr").dataset.id);
+  if (b.dataset.a === "edit") {
+    const m = openModal("Edit peserta", `<form id="fP"><label for="eN">Nama lengkap</label><input id="eN" value="${esc(p.nama)}">
+      <label for="eS">Sekolah / kampus</label><input id="eS" value="${esc(p.sekolah || "")}">
+      <div class="row"><button type="button" class="btn alt" data-close>Batal</button><button class="btn">Simpan</button></div></form>`);
+    $("#fP", m).onsubmit = async ev => { ev.preventDefault();
+      try { await api("peserta_simpan", { ...p, nama: $("#eN", m).value, sekolah: $("#eS", m).value }); closeModal(); toast("Disimpan", "ok"); muatPeserta(); }
+      catch (er) { toast(er.message, "bad"); } };
+  }
+  if (b.dataset.a === "reset") {
+    if (!await konfirmasi("Reset kata sandi?", `Kata sandi <b>${esc(p.nama)}</b> diganti dengan sandi sementara. Berikan ke peserta, lalu minta dia menggantinya di menu Akun.`, "Reset sandi", false)) return;
+    try { const r = await api("peserta_reset", { id: p.id });
+      openModal("Sandi sementara", `<p>Berikan ke <b>${esc(p.nama)}</b>, username <b>@${esc(p.username)}</b>:</p>
+        <div class="pwd"><code>${esc(r.sandi)}</code><button class="btn sm" id="cpS">Salin</button></div>
+        <p class="hint">Sandi ini hanya tampil sekali.</p>`, { noFocus: true });
+      $("#cpS").onclick = async () => { try { await navigator.clipboard.writeText(r.sandi); toast("Disalin", "ok"); } catch (e) { toast("Salin manual: " + r.sandi); } };
+    } catch (er) { toast(er.message, "bad"); }
+  }
+};
+
+/* ================= AKUN ================= */
+$("#formSandi").onsubmit = async e => {
+  e.preventDefault();
+  await sibuk($("#formSandi .btn"), async () => {
+    try { await api("ganti_sandi", { lama: $("#sLama").value, baru: $("#sBaru").value }); $("#sLama").value = $("#sBaru").value = ""; toast("Kata sandi disimpan", "ok"); }
+    catch (er) { toast(er.message, "bad"); }
+  }, "Menyimpan…");
+};
+
+mulai();
+</script>
+</body>
+</html>
